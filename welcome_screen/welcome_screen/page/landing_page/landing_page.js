@@ -239,11 +239,19 @@ function loadAnniversary() {
     });
 }
 
+// =========================
+// STATUS FEED WITH PAGINATION
+// =========================
+let statusFeedState = {
+    page: 1,
+    page_length: 5,
+    total: 0,
+    comments: []
+};
 
-/* =========================
-   STATUS FEED
-========================= */
-function loadStatusFeed() {
+function loadStatusFeed(page = 1) {
+    statusFeedState.page = page;
+
     frappe.call({
         method: "frappe.client.get_list",
         args: {
@@ -254,62 +262,188 @@ function loadStatusFeed() {
                 "comment_by",
                 "creation",
                 "reference_doctype",
-                "reference_name"
+                "reference_name",
+                "seen"  // pakai field seen
             ],
             filters: [
                 ["comment_type", "=", "Comment"],
                 ["content", "like", "%" + frappe.session.user + "%"]
             ],
             order_by: "creation desc",
-            limit_page_length: 10
+            limit_page_length: 100 // ambil semua, paginate manual
         },
         callback: function (r) {
-
-            const container = document.getElementById("status_feed_list");
-
             if (!r.message || r.message.length === 0) {
-                container.innerHTML = "<div class='text-muted'>Belum ada aktivitas.</div>";
+                document.getElementById("status_feed_list").innerHTML =
+                    "<div class='text-muted'>Belum ada aktivitas.</div>";
                 return;
             }
 
-            let html = "";
+            statusFeedState.comments = r.message;
+            statusFeedState.total = r.message.length;
 
-            r.message.forEach(row => {
-
-                let link = "#";
-                if (row.reference_doctype && row.reference_name) {
-                    link = `/app/${frappe.router.slug(row.reference_doctype)}/${row.reference_name}`;
-                }
-
-                html += `
-                    <div class="status-item clickable" data-link="${link}">
-                        <div class="status-header">
-                            <strong>${row.comment_by}</strong>
-                            <span class="status-time">
-                                ${frappe.datetime.prettyDate(row.creation)}
-                            </span>
-                        </div>
-                        <div class="status-content">
-                            ${row.content}
-                        </div>
-                    </div>
-                `;
-            });
-
-            container.innerHTML = html;
-
-            document.querySelectorAll(".status-item.clickable")
-                .forEach(el => {
-                    el.onclick = function () {
-                        const link = el.dataset.link;
-                        if (link && link !== "#") {
-                            frappe.set_route(link.replace("/app/", ""));
-                        }
-                    };
-                });
+            renderStatusFeedPage();
         }
     });
 }
+
+function renderStatusFeedPage() {
+    const container = document.getElementById("status_feed_list");
+    container.innerHTML = "";
+
+    const start = (statusFeedState.page - 1) * statusFeedState.page_length;
+    const end = start + statusFeedState.page_length;
+    const pageItems = statusFeedState.comments.slice(start, end);
+
+    if (!pageItems.length) {
+        container.innerHTML = "<div class='text-muted'>Tidak ada aktivitas di halaman ini.</div>";
+        return;
+    }
+
+    pageItems.forEach(row => {
+        let link = "#";
+        if (row.reference_doctype && row.reference_name) {
+            link = `/app/${frappe.router.slug(row.reference_doctype)}/${row.reference_name}`;
+        }
+
+        // Unread indicator: jika seen = 0 / false
+        const isUnread = !row.seen;
+        const unreadDot = isUnread ? "<span class='unread-dot'>•</span> " : "";
+
+        container.innerHTML += `
+            <div class="status-item clickable" data-link="${link}" data-comment-name="${row.name}">
+                <div class="status-header">
+                    <strong>${row.comment_by}</strong>
+                    <span class="status-time">
+                        ${frappe.datetime.prettyDate(row.creation)}
+                    </span>
+                </div>
+                <div class="status-content">
+                    ${unreadDot}${row.content}
+                </div>
+            </div>
+        `;
+    });
+
+    renderPaginationControls();
+
+    container.querySelectorAll(".status-item.clickable").forEach(el => {
+        el.onclick = function () {
+            const link = el.dataset.link;
+            const commentName = el.dataset.commentName;
+
+            // Tandai comment sebagai read
+            markCommentAsRead(commentName, el);
+
+            if (link && link !== "#") {
+                frappe.set_route(link.replace("/app/", ""));
+            }
+        };
+    });
+}
+
+function renderPaginationControls() {
+    const container = document.getElementById("status_feed_list");
+    const totalPages = Math.ceil(statusFeedState.total / statusFeedState.page_length);
+
+    let paginationHTML = `<div class="status-pagination">`;
+    if (statusFeedState.page > 1) {
+        paginationHTML += `<button class="page-btn" onclick="loadStatusFeed(${statusFeedState.page - 1})">Prev</button>`;
+    }
+    if (statusFeedState.page < totalPages) {
+        paginationHTML += `<button class="page-btn" onclick="loadStatusFeed(${statusFeedState.page + 1})">Next</button>`;
+    }
+    paginationHTML += `</div>`;
+
+    container.innerHTML += paginationHTML;
+}
+
+// Tandai comment sebagai read dengan field "seen"
+function markCommentAsRead(commentName, el) {
+    frappe.call({
+        method: "frappe.client.set_value",
+        args: {
+            doctype: "Comment",
+            name: commentName,
+            fieldname: "seen",
+            value: 1
+        },
+        callback: function() {
+            const dot = el.querySelector(".unread-dot");
+            if(dot) dot.remove();
+        }
+    });
+}
+// /* =========================
+//    STATUS FEED
+// ========================= */
+// function loadStatusFeed() {
+//     frappe.call({
+//         method: "frappe.client.get_list",
+//         args: {
+//             doctype: "Comment",
+//             fields: [
+//                 "name",
+//                 "content",
+//                 "comment_by",
+//                 "creation",
+//                 "reference_doctype",
+//                 "reference_name"
+//             ],
+//             filters: [
+//                 ["comment_type", "=", "Comment"],
+//                 ["content", "like", "%" + frappe.session.user + "%"]
+//             ],
+//             order_by: "creation desc",
+//             limit_page_length: 10
+//         },
+//         callback: function (r) {
+
+//             const container = document.getElementById("status_feed_list");
+
+//             if (!r.message || r.message.length === 0) {
+//                 container.innerHTML = "<div class='text-muted'>Belum ada aktivitas.</div>";
+//                 return;
+//             }
+
+//             let html = "";
+
+//             r.message.forEach(row => {
+
+//                 let link = "#";
+//                 if (row.reference_doctype && row.reference_name) {
+//                     link = `/app/${frappe.router.slug(row.reference_doctype)}/${row.reference_name}`;
+//                 }
+
+//                 html += `
+//                     <div class="status-item clickable" data-link="${link}">
+//                         <div class="status-header">
+//                             <strong>${row.comment_by}</strong>
+//                             <span class="status-time">
+//                                 ${frappe.datetime.prettyDate(row.creation)}
+//                             </span>
+//                         </div>
+//                         <div class="status-content">
+//                             ${row.content}
+//                         </div>
+//                     </div>
+//                 `;
+//             });
+
+//             container.innerHTML = html;
+
+//             document.querySelectorAll(".status-item.clickable")
+//                 .forEach(el => {
+//                     el.onclick = function () {
+//                         const link = el.dataset.link;
+//                         if (link && link !== "#") {
+//                             frappe.set_route(link.replace("/app/", ""));
+//                         }
+//                     };
+//                 });
+//         }
+//     });
+// }
 
 function loadQuoteOfTheDay() {
 

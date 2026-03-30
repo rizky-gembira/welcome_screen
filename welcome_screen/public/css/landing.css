@@ -1,57 +1,51 @@
 /* =========================
    CONTAINER
 ========================= */
-.landing-container {
+[data-page-route="landing-page"] .landing-container {
     max-width: 1100px;
     margin: auto;
     padding: 20px;
 }
 
-
 /* =========================
    CARD
 ========================= */
-.landing-card {
+[data-page-route="landing-page"] .landing-card {
     background: #ffffff;
     padding: 22px;
     border-radius: 14px;
     margin-bottom: 20px;
     box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+    transition: 0.2s;
 }
 
-.landing-card h4 {
-    margin-bottom: 15px;
-    font-weight: 600;
+[data-page-route="landing-page"] .landing-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
 }
 
-
-/* =========================
-   ROW (2 COLUMN)
-========================= */
-.landing-row {
+[data-page-route="landing-page"] .landing-row {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 20px;
 }
 
-
-
 /* =========================
    GREETING & PROFILE
 ========================= */
-.greeting {
+[data-page-route="landing-page"] .greeting {
     font-size: 28px;
     font-weight: bold;
     margin-bottom: 15px;
 }
 
-.profile {
+[data-page-route="landing-page"] .profile {
     display: flex;
     gap: 15px;
     align-items: center;
 }
 
-.avatar {
+[data-page-route="landing-page"] .avatar {
     width: 70px;
     height: 70px;
     border-radius: 50%;
@@ -64,29 +58,28 @@
     overflow: hidden;
 }
 
-.avatar img {
+[data-page-route="landing-page"] .avatar img {
     width: 100%;
     height: 100%;
     object-fit: cover;
 }
 
-.user-info .name {
+[data-page-route="landing-page"] .user-info .name {
     font-size: 18px;
     font-weight: 600;
 }
 
-.user-info .designation,
-.user-info .department,
-.user-info .email {
+[data-page-route="landing-page"] .user-info .designation,
+[data-page-route="landing-page"] .user-info .department,
+[data-page-route="landing-page"] .user-info .email {
     font-size: 13px;
     color: #6b7280;
 }
 
-
 /* =========================
    ANNOUNCEMENT
 ========================= */
-.announcement-item {
+[data-page-route="landing-page"] .announcement-item {
     border-left: 4px solid #2563eb;
     padding: 10px 12px;
     margin-bottom: 10px;
@@ -94,101 +87,134 @@
     border-radius: 6px;
 }
 
-.announcement-item .title {
+[data-page-route="landing-page"] .announcement-item .title {
     font-weight: 600;
     margin-bottom: 3px;
 }
 
-.announcement-item .date {
+[data-page-route="landing-page"] .announcement-item .date {
     font-size: 12px;
     color: #6b7280;
     margin-bottom: 5px;
 }
 
-.announcement-item .content {
+[data-page-route="landing-page"] .announcement-item .content {
     font-size: 14px;
 }
-
 
 /* =========================
    EMPLOYEE LIST
 ========================= */
-.employee-item {
+[data-page-route="landing-page"] .employee-item {
     padding: 6px 0;
     border-bottom: 1px solid #f1f1f1;
     font-size: 14px;
 }
 
-
 /* =========================
    STATUS FEED
 ========================= */
-.status-item {
+[data-page-route="landing-page"] .status-item {
+    position: relative; /* for unread dot */
     padding: 12px;
     border-bottom: 1px solid #f1f1f1;
     cursor: pointer;
+    transition: 0.1s;
+    border-radius: 6px;
 }
 
-.status-item:hover {
+[data-page-route="landing-page"] .status-item:hover {
     background: #f9fafb;
 }
 
-.status-header {
+[data-page-route="landing-page"] .status-header {
     display: flex;
     justify-content: space-between;
     margin-bottom: 4px;
 }
 
-.status-time {
+[data-page-route="landing-page"] .status-time {
     font-size: 12px;
     color: #6b7280;
 }
 
-.status-content {
+[data-page-route="landing-page"] .status-content {
     font-size: 14px;
 }
 
+/* Unread Dot (kanan atas) */
+[data-page-route="landing-page"] .unread-dot {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 14px;
+    height: 14px;
+    background: #dc2626;
+    border-radius: 50%;
+    border: 2px solid white;
+}
+
+/* Pagination */
+[data-page-route="landing-page"] .status-pagination {
+    margin-top: 12px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+[data-page-route="landing-page"] .status-pagination .page-btn {
+    padding: 8px 14px;
+    border: none;
+    background: #f3f4f6;
+    color: #374151;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+[data-page-route="landing-page"] .status-pagination .page-btn:hover {
+    background: #2563eb;
+    color: white;
+    transform: translateY(-1px);
+}
+
+[data-page-route="landing-page"] .status-pagination .page-btn.active {
+    background: #2563eb;
+    color: white;
+}
 
 /* =========================
    PORTAL BUTTON
 ========================= */
-.portal-card {
+[data-page-route="landing-page"] .portal-card {
     text-align: center;
 }
 
-.portal-btn {
+[data-page-route="landing-page"] .portal-btn {
     padding: 16px 28px;
     font-size: 16px;
     font-weight: bold;
     background: #16a34a;
     color: white;
-    border: none;
     border-radius: 10px;
-    cursor: pointer;
     transition: 0.2s;
 }
 
-.portal-btn:hover {
+[data-page-route="landing-page"] .portal-btn:hover {
     background: #15803d;
     transform: translateY(-1px);
 }
 
-/* Smooth UI */
-.landing-card {
-    transition: 0.2s;
-}
-
-.landing-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
-}
-
-.quote-text-big {
+/* =========================
+   QUOTE OF THE DAY
+========================= */
+[data-page-route="landing-page"] .quote-text-big {
     font-size: 28px;
     font-weight: 700;
     color: #dc2626;
     text-align: center;
     padding: 15px 30px;
     line-height: 1.5;
-    font-style: bold;
 }
