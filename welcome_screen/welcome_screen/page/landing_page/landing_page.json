@@ -1,0 +1,19 @@
+{
+ "content": null,
+ "creation": "2026-03-30 13:03:54.860127",
+ "docstatus": 0,
+ "doctype": "Page",
+ "idx": 0,
+ "modified": "2026-03-30 14:36:16.979407",
+ "modified_by": "Administrator",
+ "module": "Welcome Screen",
+ "name": "landing-page",
+ "owner": "Administrator",
+ "page_name": "landing-page",
+ "roles": [],
+ "script": null,
+ "standard": "Yes",
+ "style": null,
+ "system_page": 0,
+ "title": "Welcome Screen"
+}

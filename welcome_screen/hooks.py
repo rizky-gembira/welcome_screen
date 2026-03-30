@@ -5,6 +5,14 @@ app_description = "Welcome Screen"
 app_email = "itechgembira@gmail.com"
 app_license = "MIT"
 
+
+app_include_css = [
+    "/assets/welcome_screen/css/landing.css"
+]
+
+
+boot_session = "welcome_screen.boot.boot_session"
+
 # Includes in <head>
 # ------------------
 
